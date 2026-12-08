@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import "dotenv/config";
 import { pool } from "./db";
+import { router } from "./routes";
+import type { Customer } from "../../shared/types";
 
 const app = express();
 app.use(cors());
@@ -16,12 +18,13 @@ app.get("/api/health", async (_req, res) => {
     res.status(500).json({ ok: false, error: message });
   }
 });
-import type { Customer } from "../../shared/types";
 
 app.get("/api/customers", async (_req, res) => {
   const result = await pool.query<Customer>("SELECT * FROM customers ORDER BY id");
   res.json(result.rows);
 });
+
+app.use("/api", router);
 
 const port = Number(process.env.PORT ?? 4000);
 app.listen(port, () => console.log(`API running on http://localhost:${port}`));

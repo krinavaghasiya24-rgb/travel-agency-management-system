@@ -1,0 +1,1 @@
+SELECT fn_booking_price($1, $2) AS total;
