@@ -1,0 +1,7 @@
+CREATE TABLE agents (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL UNIQUE,
+  manager_id BIGINT REFERENCES agents(id) ON DELETE SET NULL,
+  CHECK (manager_id IS NULL OR manager_id <> id)
+);

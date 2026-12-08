@@ -1,0 +1,8 @@
+CREATE TABLE audit_log (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  table_name TEXT NOT NULL,
+  row_id BIGINT NOT NULL,
+  old_value JSONB,
+  new_value JSONB,
+  changed_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

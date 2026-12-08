@@ -1,0 +1,7 @@
+CREATE TABLE destinations (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  city TEXT NOT NULL,
+  country TEXT NOT NULL,
+  region TEXT NOT NULL,
+  UNIQUE (city, country)
+);

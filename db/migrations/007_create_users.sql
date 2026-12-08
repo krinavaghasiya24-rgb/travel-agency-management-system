@@ -1,0 +1,11 @@
+CREATE TABLE users (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  email TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'customer'
+    CHECK (role IN ('admin', 'manager', 'agent', 'customer')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+ALTER TABLE customers ADD COLUMN user_id BIGINT UNIQUE REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE agents ADD COLUMN user_id BIGINT UNIQUE REFERENCES users(id) ON DELETE SET NULL;
