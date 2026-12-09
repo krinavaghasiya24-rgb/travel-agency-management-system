@@ -200,3 +200,73 @@ export interface MonthlySalesRow {
   travellers: number;
   revenue: string;
 }
+export interface RevenueByDestinationRow {
+  city: string;
+  country: string;
+  month: string;
+  bookings: number;
+  revenue: string;
+}
+
+export interface MonthlyGrowthRow {
+  month: string;
+  revenue: string;
+  previous_revenue: string | null;
+  growth_pct: string | null;
+  running_total: string;
+}
+
+export interface AgentLeaderboardRow {
+  month: string;
+  agent_id: number;
+  agent_name: string;
+  bookings: number;
+  revenue: string;
+  rank_in_month: number;
+}
+
+export interface RepeatCustomerRate {
+  customers_with_bookings: number;
+  repeat_customers: number;
+  repeat_rate_pct: string | null;
+}
+
+export interface FrequentCustomerRow {
+  customer_id: number;
+  customer_name: string;
+  bookings: number;
+  total_spent: string;
+}
+
+export interface PackageUtilisationRow {
+  package_id: number;
+  package_name: string;
+  departures: number;
+  total_capacity: number;
+  seats_booked: number;
+  utilisation_pct: string | null;
+}
+
+export interface DepartureUtilisationRow {
+  departure_id: number;
+  package_name: string;
+  start_date: string;
+  capacity: number;
+  seats_booked: number;
+  seats_left: number;
+  utilisation_pct: string;
+  availability: Availability;
+}
+
+export interface SeatUtilisationReport {
+  by_package: PackageUtilisationRow[];
+  by_departure: DepartureUtilisationRow[];
+}
+
+export interface PackageRatingRow {
+  package_id: number;
+  package_name: string;
+  bookings: number;
+  reviews: number;
+  avg_rating: string | null;
+}
