@@ -170,3 +170,33 @@ export interface CreateBookingResponse {
   total_price: string;
   seats_left: number;
 }
+
+export interface BookingStatusChange {
+  booking_id: number;
+  status: BookingStatus;
+}
+export interface BookingSummaryRow {
+  booking_id: number;
+  booked_at: string;
+  status: BookingStatus;
+  num_travellers: number;
+  total_price: string;
+  customer_id: number;
+  customer_name: string;
+  customer_city: string | null;
+  package_id: number;
+  package_name: string;
+  departure_id: number;
+  start_date: string;
+  agent_id: number | null;
+  agent_name: string | null;
+  amount_paid: string;
+  balance_due: string;
+}
+
+export interface MonthlySalesRow {
+  month: string;
+  bookings: number;
+  travellers: number;
+  revenue: string;
+}

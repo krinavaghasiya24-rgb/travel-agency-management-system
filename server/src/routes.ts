@@ -13,6 +13,8 @@ import type {
   TravellerInput,
   CreateBookingRequest,
   CreateBookingResponse,
+  BookingStatusChange,
+  AuditLogEntry,
 } from "../../shared/types";
 
 export const router = Router();
@@ -265,6 +267,120 @@ router.get("/packages/:id", async (req, res) => {
       package: pkg.rows[0],
       destinations: dest.rows,
       departures: deps.rows,
+    };
+    res.json(body);
+  } catch (err: unknown) {
+    fail(res, err);
+  }
+});
+interface BookingLock {
+  status: string;
+  departure_id: number;
+  num_travellers: number;
+}
+
+function parseId(v: string): number | null {
+  const n = parseInt(v, 10);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+router.post("/bookings/:id/cancel", async (req, res) => {
+  const id = parseId(req.params.id);
+  if (id === null) {
+    res.status(400).json({ error: "Invalid booking id" });
+    return;
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+
+    const found = await client.query<BookingLock>(loadQuery("booking_lock"), [id]);
+    if (found.rows.length === 0) {
+      await client.query("ROLLBACK");
+      res.status(404).json({ error: "Booking not found" });
+      return;
+    }
+
+    const booking = found.rows[0];
+    if (booking.status === "cancelled") {
+      await client.query("ROLLBACK");
+      res.status(409).json({ error: "This booking is already cancelled" });
+      return;
+    }
+    if (booking.status === "completed") {
+      await client.query("ROLLBACK");
+      res.status(409).json({ error: "A completed booking cannot be cancelled" });
+      return;
+    }
+
+    // Lock the departure too, so seat counts stay correct if a booking happens at the same time
+    await client.query(loadQuery("departure_lock"), [booking.departure_id]);
+    await client.query(loadQuery("booking_set_status"), [id, "cancelled"]);
+    await client.query(loadQuery("departure_release_seats"), [
+      booking.departure_id,
+      booking.num_travellers,
+    ]);
+
+    await client.query("COMMIT");
+    const body: BookingStatusChange = { booking_id: id, status: "cancelled" };
+    res.json(body);
+  } catch (err: unknown) {
+    await client.query("ROLLBACK");
+    fail(res, err);
+  } finally {
+    client.release();
+  }
+});
+
+router.post("/bookings/:id/confirm", async (req, res) => {
+  const id = parseId(req.params.id);
+  if (id === null) {
+    res.status(400).json({ error: "Invalid booking id" });
+    return;
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+
+    const found = await client.query<BookingLock>(loadQuery("booking_lock"), [id]);
+    if (found.rows.length === 0) {
+      await client.query("ROLLBACK");
+      res.status(404).json({ error: "Booking not found" });
+      return;
+    }
+    if (found.rows[0].status !== "pending") {
+      await client.query("ROLLBACK");
+      res.status(409).json({ error: "Only a pending booking can be confirmed" });
+      return;
+    }
+
+    await client.query(loadQuery("booking_set_status"), [id, "confirmed"]);
+    await client.query("COMMIT");
+    const body: BookingStatusChange = { booking_id: id, status: "confirmed" };
+    res.json(body);
+  } catch (err: unknown) {
+    await client.query("ROLLBACK");
+    fail(res, err);
+  } finally {
+    client.release();
+  }
+});
+
+router.get("/audit", async (req, res) => {
+  const page = qint(req.query.page, 1);
+  const pageSize = Math.min(qint(req.query.page_size, 20), 100);
+  try {
+    const result = await pool.query<AuditLogEntry & { total_count: number }>(
+      loadQuery("audit_list"),
+      [pageSize, (page - 1) * pageSize],
+    );
+    const body: Paginated<AuditLogEntry> = {
+      rows: result.rows.map(({ total_count, ...row }) => row),
+      total: result.rows[0]?.total_count ?? 0,
+      page,
+      page_size: pageSize,
     };
     res.json(body);
   } catch (err: unknown) {

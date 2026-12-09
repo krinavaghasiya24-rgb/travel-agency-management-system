@@ -1,0 +1,6 @@
+"Seq Scan on bookings  (cost=0.00..38.00 rows=36 width=59) (actual time=0.150..0.860 rows=39.00 loops=1)"
+"  Filter: ((status = 'cancelled'::text) AND (booked_at >= (now() - '60 days'::interval)))"
+"  Rows Removed by Filter: 1163"
+"  Buffers: shared hit=14"
+"Planning:"
+"  Buffers: shared hit=55"
