@@ -4,7 +4,11 @@ import Home from "./site/Home";
 import PackageList from "./site/PackageList";
 import PackageDetailPage from "./site/PackageDetailPage";
 import { About, Contact, Faq } from "./site/Info";
+import Login from "./site/Login";
+import Signup from "./site/Signup";
+import MyBookings from "./site/MyBookings";
 import Admin from "./pages/Admin";
+import RequireRole from "./RequireRole";
 
 export default function App() {
   return (
@@ -16,8 +20,27 @@ export default function App() {
         <Route path="about" element={<About />} />
         <Route path="contact" element={<Contact />} />
         <Route path="faq" element={<Faq />} />
+        <Route path="login" element={<Login />} />
+        <Route path="signup" element={<Signup />} />
+        <Route
+          path="my-bookings"
+          element={
+            <RequireRole roles={["customer"]}>
+              <MyBookings />
+            </RequireRole>
+          }
+        />
       </Route>
-      <Route path="admin" element={<Admin />} />
+      <Route
+        path="admin"
+        element={
+          <RequireRole roles={["admin", "manager", "agent"]}>
+            <Admin />
+          </RequireRole>
+        }
+      />
     </Routes>
   );
 }
+
+// END

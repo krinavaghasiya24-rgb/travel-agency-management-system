@@ -7,7 +7,8 @@
     "dev": "tsx watch src/index.ts",
     "migrate": "tsx src/migrate.ts",
     "seed": "tsx src/seed.ts",
-    "race": "tsx src/race-test.ts"
+    "race": "tsx src/race-test.ts",
+    "create-staff": "tsx src/create-staff.ts"
   },
   "keywords": [],
   "author": "",

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import type { ReactNode } from "react";
-import { API_BASE, apiGet, apiPost, errorMessage } from "../api";
+import { apiGet, apiPost, errorMessage } from "../api";
 import { Table } from "../Table";
+import Section from "./Section";
 import type {
   MonthlySalesRow,
   MonthlyGrowthRow,
@@ -22,21 +22,6 @@ interface ReportData {
   seats: SeatUtilisationReport;
   ratings: PackageRatingRow[];
   revenue: RevenueByDestinationRow[];
-}
-
-function Section(props: { title: string; csv?: string; note?: string; children: ReactNode }) {
-  return (
-    <div className="card">
-      <div className="row" style={{ justifyContent: "space-between" }}>
-        <h3 style={{ margin: 0 }}>{props.title}</h3>
-        {props.csv && (
-          <a className="csv" href={`${API_BASE}/reports/export/${props.csv}`}>Download CSV</a>
-        )}
-      </div>
-      {props.note && <p className="muted">{props.note}</p>}
-      {props.children}
-    </div>
-  );
 }
 
 export default function Reports() {
@@ -120,3 +105,5 @@ export default function Reports() {
     </div>
   );
 }
+
+// END

@@ -291,3 +291,26 @@ export interface PackageCardRow extends PackageSummary {
   activities: string[] | null;
   avg_rating: string | null;
 }
+export interface AuthUser {
+  id: number;
+  email: string;
+  name: string;
+  role: Role;
+  customer_id: number | null;
+  agent_id: number | null;
+}
+
+export interface AuthResponse {
+  token: string;
+  user: AuthUser;
+}
+
+export interface MyBookingRow {
+  id: number;
+  package_name: string;
+  start_date: string;
+  num_travellers: number;
+  status: BookingStatus;
+  total_price: string;
+  booked_at: string;
+}

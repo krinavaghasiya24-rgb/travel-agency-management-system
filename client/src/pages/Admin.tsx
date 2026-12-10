@@ -1,43 +1,59 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Packages from "./Packages";
 import Bookings from "./Bookings";
 import Reports from "./Reports";
 import Audit from "./Audit";
 import Explore from "./Explore";
+import { useAuth } from "../auth";
+import type { Role } from "../../../shared/types";
 
 type Tab = "packages" | "bookings" | "reports" | "explore" | "audit";
 
-const TABS: { id: Tab; label: string }[] = [
-  { id: "packages", label: "Packages" },
-  { id: "bookings", label: "Bookings" },
-  { id: "reports", label: "Reports" },
-  { id: "explore", label: "Explore" },
-  { id: "audit", label: "Audit log" },
+const ALL: { id: Tab; label: string; roles: Role[] }[] = [
+  { id: "packages", label: "Packages", roles: ["admin", "manager", "agent"] },
+  { id: "bookings", label: "Bookings", roles: ["admin", "manager", "agent"] },
+  { id: "reports", label: "Reports", roles: ["admin", "manager"] },
+  { id: "explore", label: "Explore", roles: ["admin", "manager"] },
+  { id: "audit", label: "Audit log", roles: ["admin", "manager"] },
 ];
 
 export default function Admin() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const [tab, setTab] = useState<Tab>("bookings");
+
+  const tabs = ALL.filter((t) => user !== null && t.roles.includes(user.role));
+  const current = tabs.some((t) => t.id === tab) ? tab : tabs[0]?.id;
+
+  function signOut() {
+    logout();
+    navigate("/");
+  }
+
   return (
     <>
       <div className="admin-bar">
-        <strong>Staff panel</strong>
+        <strong>Staff panel{user ? ` · ${user.role}` : ""}</strong>
         <div className="admin-tabs">
-          {TABS.map((t) => (
-            <button key={t.id} className={tab === t.id ? "active" : ""} onClick={() => setTab(t.id)}>
+          {tabs.map((t) => (
+            <button key={t.id} className={current === t.id ? "active" : ""} onClick={() => setTab(t.id)}>
               {t.label}
             </button>
           ))}
         </div>
         <Link to="/">← Back to website</Link>
+        <button className="btn" onClick={signOut}>Log out</button>
       </div>
       <main className="container">
-        {tab === "packages" && <Packages />}
-        {tab === "bookings" && <Bookings />}
-        {tab === "reports" && <Reports />}
-        {tab === "explore" && <Explore />}
-        {tab === "audit" && <Audit />}
+        {current === "packages" && <Packages />}
+        {current === "bookings" && <Bookings />}
+        {current === "reports" && <Reports />}
+        {current === "explore" && <Explore />}
+        {current === "audit" && <Audit />}
       </main>
     </>
   );
 }
+
+// END
