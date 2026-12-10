@@ -270,3 +270,24 @@ export interface PackageRatingRow {
   reviews: number;
   avg_rating: string | null;
 }
+export interface PackageSearchRow {
+  id: number;
+  name: string;
+  duration_days: number;
+  base_price: string;
+  activities: string[];
+}
+
+export interface AgentHierarchyRow {
+  id: number;
+  name: string;
+  manager_name: string | null;
+  depth: number;
+  manager_chain: string;
+}
+
+export interface PackageCardRow extends PackageSummary {
+  destinations: string[];
+  activities: string[] | null;
+  avg_rating: string | null;
+}

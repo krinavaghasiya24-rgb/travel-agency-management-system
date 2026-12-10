@@ -4,6 +4,7 @@ import "dotenv/config";
 import { pool } from "./db";
 import { router } from "./routes";
 import { reportsRouter } from "./reports";
+import { extrasRouter } from "./extras";
 import type { Customer } from "../../shared/types";
 
 const app = express();
@@ -27,6 +28,7 @@ app.get("/api/customers", async (_req, res) => {
 
 app.use("/api", router);
 app.use("/api", reportsRouter);
+app.use("/api", extrasRouter);
 
 const port = Number(process.env.PORT ?? 4000);
 app.listen(port, () => console.log(`API running on http://localhost:${port}`));
