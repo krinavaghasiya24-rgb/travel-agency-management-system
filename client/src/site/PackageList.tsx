@@ -1,23 +1,29 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { apiGet, errorMessage } from "../api";
-import type { PackageCardRow } from "../../../shared/types";
+import type { PackageCardTyped } from "../../../shared/types";
 import PackageCard from "./PackageCard";
 
 export default function PackageList() {
   const [params] = useSearchParams();
-  const [packages, setPackages] = useState<PackageCardRow[]>([]);
+  const [packages, setPackages] = useState<PackageCardTyped[]>([]);
   const [error, setError] = useState("");
   const [destination, setDestination] = useState(params.get("destination") ?? "");
+  const [tripType, setTripType] = useState(params.get("type") ?? "");
   const [maxPrice, setMaxPrice] = useState(200000);
   const [duration, setDuration] = useState("any");
   const [sort, setSort] = useState("rating");
 
   useEffect(() => {
-    apiGet<PackageCardRow[]>("/packages")
+    apiGet<PackageCardTyped[]>("/packages")
       .then(setPackages)
       .catch((e: unknown) => setError(errorMessage(e)));
   }, []);
+
+  const types = useMemo(
+    () => Array.from(new Set(packages.map((p) => p.trip_type))).sort(),
+    [packages],
+  );
 
   const shown = useMemo(() => {
     const q = destination.trim().toLowerCase();
@@ -26,6 +32,7 @@ export default function PackageList() {
         if (q && !p.name.toLowerCase().includes(q) && !p.destinations.some((d) => d.toLowerCase().includes(q))) {
           return false;
         }
+        if (tripType !== "" && p.trip_type !== tripType) return false;
         if (Number(p.base_price) > maxPrice) return false;
         if (duration === "short" && p.duration_days > 5) return false;
         if (duration === "medium" && (p.duration_days < 6 || p.duration_days > 7)) return false;
@@ -37,12 +44,35 @@ export default function PackageList() {
         if (sort === "price_desc") return Number(b.base_price) - Number(a.base_price);
         return Number(b.avg_rating ?? 0) - Number(a.avg_rating ?? 0);
       });
-  }, [packages, destination, maxPrice, duration, sort]);
+  }, [packages, destination, tripType, maxPrice, duration, sort]);
 
   return (
     <div className="container">
       <h2>Tour packages</h2>
       {error && <div className="error">{error}</div>}
+
+      <div className="chips" style={{ marginBottom: 14 }}>
+        <button
+          type="button"
+          className={tripType === "" ? "btn" : "chip"}
+          style={{ border: 0, cursor: "pointer", font: "inherit" }}
+          onClick={() => setTripType("")}
+        >
+          All types
+        </button>
+        {types.map((t) => (
+          <button
+            key={t}
+            type="button"
+            className={tripType === t ? "btn" : "chip"}
+            style={{ border: 0, cursor: "pointer", font: "inherit" }}
+            onClick={() => setTripType(t)}
+          >
+            {t}
+          </button>
+        ))}
+      </div>
+
       <div className="filters">
         <label>
           Destination or name
@@ -80,3 +110,5 @@ export default function PackageList() {
     </div>
   );
 }
+
+// END

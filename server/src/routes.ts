@@ -13,6 +13,7 @@ import { customersRouter } from "./customers";
 import { reviewsRouter } from "./reviews";
 import { dashboardRouter } from "./dashboard";
 import { couponsRouter } from "./coupons";
+import { destinationsRouter } from "./destinations";
 import { cancelGuard, customerBookingGuard, requireAuth, requireRole } from "./auth";
 
 export const router = Router();
@@ -54,5 +55,6 @@ router.use(customersRouter);
 router.use(reviewsRouter);
 router.use(dashboardRouter);
 router.use(couponsRouter);
+router.use(destinationsRouter);
 
 // END

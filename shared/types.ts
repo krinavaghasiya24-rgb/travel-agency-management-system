@@ -573,3 +573,20 @@ export interface OfferRow {
 export interface CreateBookingCouponRequest extends CreateBookingRequest {
   coupon_code: string | null;
 }
+export interface PackageCardTyped extends PackageCardRow {
+  trip_type: string;
+}
+
+export interface DestinationCard {
+  id: number;
+  city: string;
+  country: string;
+  region: string;
+  packages: number;
+  from_price: string | null;
+}
+
+export interface DestinationDetail {
+  destination: Destination;
+  packages: PackageCardTyped[];
+}

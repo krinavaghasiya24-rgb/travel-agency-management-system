@@ -25,6 +25,7 @@ export default function Layout() {
           <div className="links">
             <NavLink to="/" end className={cls}>Home</NavLink>
             <NavLink to="/packages" className={cls}>Packages</NavLink>
+            <NavLink to="/destinations" className={cls}>Destinations</NavLink>
             <NavLink to="/about" className={cls}>About</NavLink>
             <NavLink to="/contact" className={cls}>Contact</NavLink>
             <NavLink to="/faq" className={cls}>FAQ</NavLink>

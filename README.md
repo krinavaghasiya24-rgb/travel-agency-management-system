@@ -142,14 +142,7 @@ ROLLBACK;
 ```
 `ON DELETE RESTRICT` is shown in the app: Manage packages, delete Goa Beach Escape, and it is refused.
 
-## Read-only analyst role
-```sql
-SET ROLE analyst;
-SELECT count(*) FROM v_booking_summary;                -- works
-UPDATE bookings SET status = 'pending' WHERE id = 1;   -- permission denied
-RESET ROLE;
-```
-Screenshot of the blocked UPDATE: `docs/analyst-blocked-update.png`.
+
 
 ## Known limitations
 - Payment is a demo screen: no real money moves and no card details are stored.

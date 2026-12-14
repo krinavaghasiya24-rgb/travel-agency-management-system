@@ -4,7 +4,7 @@ import { loadQuery } from "./sql";
 import { fail, parseId } from "./http";
 import type {
   PackageSummary,
-  PackageCardRow,
+  PackageCardTyped,
   PackageDestinationRow,
   DepartureRow,
   PackageDetail,
@@ -15,7 +15,7 @@ export const packagesRouter = Router();
 
 packagesRouter.get("/packages", async (_req, res) => {
   try {
-    const result = await pool.query<PackageCardRow>(loadQuery("packages_list"));
+    const result = await pool.query<PackageCardTyped>(loadQuery("packages_list"));
     res.json(result.rows);
   } catch (err: unknown) {
     fail(res, err);
