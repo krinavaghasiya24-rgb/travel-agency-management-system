@@ -1,21 +1,25 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiGet, apiPost, errorMessage } from "../api";
-import type { MyBookingRow } from "../../../shared/types";
+import ReviewForm from "./ReviewForm";
+import type { MyBookingReviewRow } from "../../../shared/types";
 
 export default function MyBookings() {
-  const [rows, setRows] = useState<MyBookingRow[] | null>(null);
+  const [rows, setRows] = useState<MyBookingReviewRow[] | null>(null);
   const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
   const [reload, setReload] = useState(0);
+  const [reviewing, setReviewing] = useState<MyBookingReviewRow | null>(null);
 
   useEffect(() => {
-    apiGet<MyBookingRow[]>("/my/bookings")
+    apiGet<MyBookingReviewRow[]>("/my/bookings")
       .then(setRows)
       .catch((e: unknown) => setError(errorMessage(e)));
   }, [reload]);
 
   async function cancel(id: number) {
     setError("");
+    setMessage("");
     try {
       await apiPost(`/bookings/${id}/cancel`);
       setReload((n) => n + 1);
@@ -28,6 +32,22 @@ export default function MyBookings() {
     <div className="container">
       <h2>My bookings</h2>
       {error && <div className="error">{error}</div>}
+      {message && <div className="success">{message}</div>}
+
+      {reviewing && (
+        <ReviewForm
+          key={reviewing.id}
+          bookingId={reviewing.id}
+          packageName={reviewing.package_name}
+          onCancel={() => setReviewing(null)}
+          onDone={() => {
+            setReviewing(null);
+            setMessage("Thank you for your review!");
+            setReload((n) => n + 1);
+          }}
+        />
+      )}
+
       <div className="card">
         {rows && rows.length === 0 && (
           <p className="muted">
@@ -53,6 +73,15 @@ export default function MyBookings() {
                     <td>{b.status}</td>
                     <td>₹{Number(b.total_price).toLocaleString("en-IN")}</td>
                     <td>
+                      <Link to={`/booking/${b.id}`} className="btn">Details</Link>{" "}
+                      {b.status === "completed" && !b.reviewed && (
+                        <button className="btn accent" onClick={() => setReviewing(b)}>
+                          Write a review
+                        </button>
+                      )}
+                      {b.status === "completed" && b.reviewed && (
+                        <span className="muted">Reviewed ✓</span>
+                      )}{" "}
                       {(b.status === "pending" || b.status === "confirmed") && (
                         <button className="btn bad" onClick={() => void cancel(b.id)}>
                           Cancel

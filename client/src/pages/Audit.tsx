@@ -1,24 +1,76 @@
-import { useEffect, useState } from "react";
-import { apiGet, errorMessage } from "../api";
-import { Table } from "../Table";
-import type { AuditLogEntry, Paginated } from "../../../shared/types";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import Packages from "./Packages";
+import ManagePackages from "./ManagePackages";
+import Bookings from "./Bookings";
+import Customers from "./Customers";
+import Enquiries from "./Enquiries";
+import Reports from "./Reports";
+import Audit from "./Audit";
+import Explore from "./Explore";
+import { useAuth } from "../auth";
+import type { Role } from "../../../shared/types";
 
-export default function Audit() {
-  const [data, setData] = useState<Paginated<AuditLogEntry> | null>(null);
-  const [error, setError] = useState("");
+type Tab =
+  | "bookings"
+  | "newbooking"
+  | "customers"
+  | "manage"
+  | "enquiries"
+  | "reports"
+  | "explore"
+  | "audit";
 
-  useEffect(() => {
-    apiGet<Paginated<AuditLogEntry>>("/audit")
-      .then(setData)
-      .catch((e: unknown) => setError(errorMessage(e)));
-  }, []);
+const ALL: { id: Tab; label: string; roles: Role[] }[] = [
+  { id: "bookings", label: "Bookings", roles: ["admin", "manager", "agent"] },
+  { id: "newbooking", label: "New booking", roles: ["admin", "manager", "agent"] },
+  { id: "customers", label: "Customers", roles: ["admin", "manager", "agent"] },
+  { id: "manage", label: "Manage packages", roles: ["admin", "manager"] },
+  { id: "enquiries", label: "Enquiries", roles: ["admin", "manager", "agent"] },
+  { id: "reports", label: "Reports", roles: ["admin", "manager"] },
+  { id: "explore", label: "Explore", roles: ["admin", "manager"] },
+  { id: "audit", label: "Audit log", roles: ["admin", "manager"] },
+];
+
+export default function Admin() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const [tab, setTab] = useState<Tab>("bookings");
+
+  const tabs = ALL.filter((t) => user !== null && t.roles.includes(user.role));
+  const current = tabs.some((t) => t.id === tab) ? tab : tabs[0]?.id;
+
+  function signOut() {
+    logout();
+    navigate("/");
+  }
 
   return (
-    <div>
-      <h2>Audit log</h2>
-      <p className="muted">Every booking status change is written here by a database trigger.</p>
-      {error && <div className="error">{error}</div>}
-      <div className="card">{data && <Table rows={data.rows} />}</div>
-    </div>
+    <>
+      <div className="admin-bar">
+        <strong>Staff panel{user ? ` · ${user.role}` : ""}</strong>
+        <div className="admin-tabs">
+          {tabs.map((t) => (
+            <button key={t.id} className={current === t.id ? "active" : ""} onClick={() => setTab(t.id)}>
+              {t.label}
+            </button>
+          ))}
+        </div>
+        <Link to="/">← Back to website</Link>
+        <button className="btn" onClick={signOut}>Log out</button>
+      </div>
+      <main className="container">
+        {current === "bookings" && <Bookings />}
+        {current === "newbooking" && <Packages />}
+        {current === "customers" && <Customers />}
+        {current === "manage" && <ManagePackages />}
+        {current === "enquiries" && <Enquiries />}
+        {current === "reports" && <Reports />}
+        {current === "explore" && <Explore />}
+        {current === "audit" && <Audit />}
+      </main>
+    </>
   );
 }
+
+// END

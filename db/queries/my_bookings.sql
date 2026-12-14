@@ -1,5 +1,6 @@
 SELECT b.id, p.name AS package_name, dep.start_date, b.num_travellers,
-       b.status, b.total_price, b.booked_at
+       b.status, b.total_price, b.booked_at,
+       EXISTS (SELECT 1 FROM reviews r WHERE r.booking_id = b.id) AS reviewed
 FROM bookings b
 JOIN departures dep ON dep.id = b.departure_id
 JOIN packages p ON p.id = dep.package_id

@@ -7,6 +7,8 @@ import { About, Contact, Faq } from "./site/Info";
 import Login from "./site/Login";
 import Signup from "./site/Signup";
 import MyBookings from "./site/MyBookings";
+import BookingConfirmation from "./site/BookingConfirmation";
+import PayPage from "./site/PayPage";
 import Admin from "./pages/Admin";
 import RequireRole from "./RequireRole";
 
@@ -27,6 +29,22 @@ export default function App() {
           element={
             <RequireRole roles={["customer"]}>
               <MyBookings />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="booking/:id"
+          element={
+            <RequireRole roles={["customer"]}>
+              <BookingConfirmation />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="pay/:id"
+          element={
+            <RequireRole roles={["customer"]}>
+              <PayPage />
             </RequireRole>
           }
         />

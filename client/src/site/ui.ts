@@ -1,9 +1,10 @@
 const GRADIENTS = [
-  "linear-gradient(135deg,#0e7c86,#35b6c0)",
-  "linear-gradient(135deg,#ff7a3d,#ffb36b)",
-  "linear-gradient(135deg,#0a5c63,#2f9e8f)",
-  "linear-gradient(135deg,#e8590c,#ff9f43)",
-  "linear-gradient(135deg,#1a5f7a,#57c5b6)",
+  "linear-gradient(135deg,#bfe8e2,#e2f5f1)",
+  "linear-gradient(135deg,#ffd6c4,#fff0e6)",
+  "linear-gradient(135deg,#d9d0f5,#efeafb)",
+  "linear-gradient(135deg,#cfe3f7,#eaf3fc)",
+  "linear-gradient(135deg,#fbd3df,#fdeaf0)",
+  "linear-gradient(135deg,#fff0c2,#fff8e0)",
 ];
 
 const EMOJI: [string, string][] = [
@@ -29,3 +30,5 @@ export function asStrings(value: unknown): string[] {
 
 // Put your real WhatsApp number here: country code + number, no + or spaces
 export const WHATSAPP_NUMBER = "919999999999";
+
+// END

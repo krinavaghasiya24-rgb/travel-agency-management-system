@@ -9,8 +9,8 @@ export function qint(v: unknown, fallback: number): number {
   return Number.isFinite(n) && n > 0 ? n : fallback;
 }
 
-export function parseId(v: string): number | null {
-  const n = parseInt(v, 10);
+export function parseId(v: unknown): number | null {
+  const n = typeof v === "string" ? parseInt(v, 10) : NaN;
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
@@ -22,7 +22,11 @@ export function posInt(v: unknown): number | null {
   return typeof v === "number" && Number.isInteger(v) && v > 0 ? v : null;
 }
 
-function pgCode(err: unknown): string | null {
+export function between(n: number, min: number, max: number): boolean {
+  return Math.min(Math.max(n, min), max) === n;
+}
+
+export function pgCode(err: unknown): string | null {
   if (typeof err === "object" && err !== null && "code" in err) {
     const code = (err as { code: unknown }).code;
     return typeof code === "string" ? code : null;

@@ -314,3 +314,214 @@ export interface MyBookingRow {
   total_price: string;
   booked_at: string;
 }
+export interface DepartureQuote {
+  departure_id: number;
+  price_per_person: string;
+  seats_left: number;
+  bookable: boolean;
+  full_price: string;
+  discount: string;
+  total_price: string;
+}
+
+export interface BookingDetailRow {
+  id: number;
+  customer_id: number;
+  package_name: string;
+  duration_days: number;
+  start_date: string;
+  num_travellers: number;
+  status: BookingStatus;
+  total_price: string;
+  booked_at: string;
+}
+
+export interface BookingDetail extends BookingDetailRow {
+  travellers: BookingTraveller[];
+}
+export type EnquiryKind = "general" | "package" | "flight" | "hotel" | "cab" | "visa";
+export type EnquiryStatus = "new" | "in_progress" | "resolved";
+
+export interface CreateEnquiryRequest {
+  kind: EnquiryKind;
+  name: string;
+  email: string;
+  phone: string;
+  message: string;
+  details: Record<string, string>;
+}
+
+export interface EnquiryRow {
+  id: number;
+  kind: EnquiryKind;
+  name: string;
+  email: string;
+  phone: string | null;
+  message: string;
+  details: Record<string, string>;
+  status: EnquiryStatus;
+  created_at: string;
+}
+export interface PayRequest {
+  method: PaymentMethod;
+}
+
+export interface PayResponse {
+  booking_id: number;
+  payment_id: number;
+  amount: string;
+  status: BookingStatus;
+  paid_at: string;
+}
+
+export interface BookingReceipt extends BookingDetail {
+  payments: Payment[];
+  amount_paid: string;
+  balance_due: string;
+}
+export interface DestinationOption {
+  id: number;
+  city: string;
+  country: string;
+}
+
+export interface PackageInput {
+  name: string;
+  duration_days: number;
+  base_price: number;
+  activities: string[];
+  inclusions: string[];
+  destination_ids: number[];
+}
+
+export interface ManagedPackage {
+  id: number;
+  name: string;
+  duration_days: number;
+  base_price: string;
+  itinerary: Record<string, unknown>;
+  destination_ids: number[];
+  departures: number;
+}
+
+export interface DepartureInput {
+  package_id: number;
+  start_date: string;
+  capacity: number;
+  price_per_person: number;
+}
+
+export interface ManagedDeparture {
+  id: number;
+  package_id: number;
+  start_date: string;
+  capacity: number;
+  seats_booked: number;
+  price_per_person: string;
+}
+export interface RescheduleOption {
+  id: number;
+  start_date: string;
+  price_per_person: string;
+  seats_left: number;
+}
+
+export interface RescheduleResponse {
+  booking_id: number;
+  departure_id: number;
+  total_price: string;
+}
+
+export interface CustomerInput {
+  name: string;
+  email: string;
+  phone: string;
+  city: string;
+}
+
+export interface CustomerRow {
+  id: number;
+  name: string;
+  email: string;
+  phone: string | null;
+  city: string | null;
+  created_at: string;
+  bookings: number;
+}
+export interface MyBookingReviewRow extends MyBookingRow {
+  reviewed: boolean;
+}
+
+export interface CreateReviewRequest {
+  booking_id: number;
+  rating: number;
+  comment: string;
+}
+
+export interface PackageReviewRow {
+  id: number;
+  rating: number;
+  comment: string | null;
+  created_at: string;
+  reviewer: string;
+}
+
+export interface ReviewSummary {
+  reviews: number;
+  avg_rating: string | null;
+  five: number;
+  four: number;
+  three: number;
+  two: number;
+  one: number;
+}
+
+export interface PackageReviews {
+  summary: ReviewSummary;
+  rows: PackageReviewRow[];
+}
+
+export interface FeaturedReview {
+  id: number;
+  rating: number;
+  comment: string;
+  reviewer: string;
+  package_name: string;
+}
+export interface DashboardTotals {
+  bookings: number;
+  pending: number;
+  revenue: string;
+  collected: string;
+  new_enquiries: number;
+  customers: number;
+}
+
+export interface MonthRevenuePoint {
+  label: string;
+  revenue: string;
+}
+
+export interface CountPoint {
+  label: string;
+  bookings: number;
+}
+
+export interface RecentBookingRow {
+  id: number;
+  customer_name: string;
+  package_name: string;
+  status: BookingStatus;
+  total_price: string;
+  booked_at: string;
+  amount_paid: string;
+  balance_due: string;
+}
+
+export interface DashboardData {
+  totals: DashboardTotals;
+  monthly: MonthRevenuePoint[];
+  destinations: CountPoint[];
+  statuses: CountPoint[];
+  recent: RecentBookingRow[];
+}

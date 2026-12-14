@@ -1,18 +1,35 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import Dashboard from "./Dashboard";
 import Packages from "./Packages";
+import ManagePackages from "./ManagePackages";
 import Bookings from "./Bookings";
+import Customers from "./Customers";
+import Enquiries from "./Enquiries";
 import Reports from "./Reports";
 import Audit from "./Audit";
 import Explore from "./Explore";
 import { useAuth } from "../auth";
 import type { Role } from "../../../shared/types";
 
-type Tab = "packages" | "bookings" | "reports" | "explore" | "audit";
+type Tab =
+  | "dashboard"
+  | "bookings"
+  | "newbooking"
+  | "customers"
+  | "manage"
+  | "enquiries"
+  | "reports"
+  | "explore"
+  | "audit";
 
 const ALL: { id: Tab; label: string; roles: Role[] }[] = [
-  { id: "packages", label: "Packages", roles: ["admin", "manager", "agent"] },
+  { id: "dashboard", label: "Dashboard", roles: ["admin", "manager"] },
   { id: "bookings", label: "Bookings", roles: ["admin", "manager", "agent"] },
+  { id: "newbooking", label: "New booking", roles: ["admin", "manager", "agent"] },
+  { id: "customers", label: "Customers", roles: ["admin", "manager", "agent"] },
+  { id: "manage", label: "Manage packages", roles: ["admin", "manager"] },
+  { id: "enquiries", label: "Enquiries", roles: ["admin", "manager", "agent"] },
   { id: "reports", label: "Reports", roles: ["admin", "manager"] },
   { id: "explore", label: "Explore", roles: ["admin", "manager"] },
   { id: "audit", label: "Audit log", roles: ["admin", "manager"] },
@@ -21,7 +38,7 @@ const ALL: { id: Tab; label: string; roles: Role[] }[] = [
 export default function Admin() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const [tab, setTab] = useState<Tab>("bookings");
+  const [tab, setTab] = useState<Tab>("dashboard");
 
   const tabs = ALL.filter((t) => user !== null && t.roles.includes(user.role));
   const current = tabs.some((t) => t.id === tab) ? tab : tabs[0]?.id;
@@ -46,8 +63,12 @@ export default function Admin() {
         <button className="btn" onClick={signOut}>Log out</button>
       </div>
       <main className="container">
-        {current === "packages" && <Packages />}
+        {current === "dashboard" && <Dashboard />}
         {current === "bookings" && <Bookings />}
+        {current === "newbooking" && <Packages />}
+        {current === "customers" && <Customers />}
+        {current === "manage" && <ManagePackages />}
+        {current === "enquiries" && <Enquiries />}
         {current === "reports" && <Reports />}
         {current === "explore" && <Explore />}
         {current === "audit" && <Audit />}

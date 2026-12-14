@@ -4,6 +4,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { apiGet, errorMessage } from "../api";
 import type { PackageCardRow } from "../../../shared/types";
 import PackageCard from "./PackageCard";
+import PackImage from "./PackImage";
+import Testimonials from "./Testimonials";
 
 const WHY = [
   { icon: "🛡️", title: "Safe booking", text: "Seats are locked in the database, so a trip is never overbooked." },
@@ -12,11 +14,13 @@ const WHY = [
   { icon: "⭐", title: "Real reviews", text: "Ratings come from travellers who completed their trip." },
 ];
 
-// Sample text: replace with real reviews from the database later
-const TESTIMONIALS = [
-  { name: "Ananya Mehta", trip: "Bali Bliss", text: "Everything was organised perfectly, from pickup to the last day." },
-  { name: "Rohan Shah", trip: "Manali Snow Adventure", text: "Great value, and the agent answered every question quickly." },
-  { name: "Priya Nair", trip: "Kerala Backwaters", text: "The houseboat stay was the highlight of our family holiday." },
+const DESTINATIONS = [
+  { label: "Goa", search: "Goa" },
+  { label: "Bali", search: "Bali" },
+  { label: "Dubai", search: "Dubai" },
+  { label: "Switzerland", search: "Swiss" },
+  { label: "Maldives", search: "Maldives" },
+  { label: "Japan", search: "Japan" },
 ];
 
 export default function Home() {
@@ -54,8 +58,9 @@ export default function Home() {
   return (
     <>
       <section className="hero">
+        <p className="eyebrow">Handpicked holidays</p>
         <h1>Find your next holiday</h1>
-        <p>Handpicked tour packages across India and the world</p>
+        <p className="hero-sub">Tour packages across India and the world, planned by people who love travel</p>
         <form className="searchbar" onSubmit={search}>
           <input
             list="cities"
@@ -74,6 +79,24 @@ export default function Home() {
           </select>
           <button className="btn accent" type="submit">Search</button>
         </form>
+      </section>
+
+      <section className="section">
+        <h2 className="section-title">Popular destinations</h2>
+        <p className="section-sub">Where our travellers are heading</p>
+        <div className="dest-grid">
+          {DESTINATIONS.map((d, i) => (
+            <Link
+              key={d.label}
+              to={`/packages?destination=${encodeURIComponent(d.search)}`}
+              className="dest"
+            >
+              <PackImage id={i} name={d.label} activities={null} height={220} radius={20}>
+                <span className="dest-name">{d.label}</span>
+              </PackImage>
+            </Link>
+          ))}
+        </div>
       </section>
 
       <section className="section">
@@ -102,24 +125,15 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section">
-        <h2 className="section-title">What travellers say</h2>
-        <p className="section-sub">Sample reviews for now</p>
-        <div className="quote-grid">
-          {TESTIMONIALS.map((t) => (
-            <div key={t.name} className="quote">
-              <p>“{t.text}”</p>
-              <strong>{t.name}</strong> <span className="muted">· {t.trip}</span>
-            </div>
-          ))}
-        </div>
-      </section>
+      <Testimonials />
 
       <section className="cta">
-        <h2 style={{ color: "#fff" }}>Not sure where to go?</h2>
+        <h2>Not sure where to go?</h2>
         <p>Tell us your budget and dates, and our agents will plan it for you.</p>
         <Link to="/contact" className="btn accent">Talk to an agent</Link>
       </section>
     </>
   );
 }
+
+// END

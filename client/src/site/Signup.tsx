@@ -1,12 +1,14 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
 import { errorMessage } from "../api";
+import { returnPath } from "./returnTo";
 
 export default function Signup() {
   const { signup } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -21,7 +23,7 @@ export default function Signup() {
     setBusy(true);
     try {
       await signup({ name, email, password, phone, city });
-      navigate("/my-bookings");
+      navigate(returnPath(location) ?? "/my-bookings");
     } catch (err: unknown) {
       setError(errorMessage(err));
     } finally {
@@ -60,7 +62,7 @@ export default function Signup() {
           </button>
         </form>
         <p className="muted">
-          Already have an account? <Link to="/login">Log in</Link>
+          Already have an account? <Link to="/login" state={location.state}>Log in</Link>
         </p>
       </div>
     </div>

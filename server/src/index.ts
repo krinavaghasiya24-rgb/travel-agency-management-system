@@ -7,13 +7,11 @@ import { reportsRouter } from "./reports";
 import { extrasRouter } from "./extras";
 import { authRouter } from "./authRoutes";
 import { requireRole } from "./auth";
-import type { Customer } from "../../shared/types";
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
-const staff = requireRole("admin", "manager", "agent");
 const management = requireRole("admin", "manager");
 
 app.get("/api/health", async (_req, res) => {
@@ -24,11 +22,6 @@ app.get("/api/health", async (_req, res) => {
     const message = err instanceof Error ? err.message : "Unknown error";
     res.status(500).json({ ok: false, error: message });
   }
-});
-
-app.get("/api/customers", staff, async (_req, res) => {
-  const result = await pool.query<Customer>("SELECT * FROM customers ORDER BY id");
-  res.json(result.rows);
 });
 
 app.use("/api", authRouter);

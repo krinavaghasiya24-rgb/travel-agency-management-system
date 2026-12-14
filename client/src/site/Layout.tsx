@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { WHATSAPP_NUMBER } from "./ui";
+import { LogoLink, LogoMark } from "./Logo";
 import { useAuth } from "../auth";
 
 function cls({ isActive }: { isActive: boolean }): string {
@@ -20,7 +21,7 @@ export default function Layout() {
     <>
       <nav className="nav">
         <div className="nav-inner">
-          <Link to="/" className="logo">Travel<span>Ease</span></Link>
+          <LogoLink />
           <div className="links">
             <NavLink to="/" end className={cls}>Home</NavLink>
             <NavLink to="/packages" className={cls}>Packages</NavLink>
@@ -47,6 +48,9 @@ export default function Layout() {
       </nav>
       <Outlet />
       <footer className="footer">
+        <div style={{ display: "flex", justifyContent: "center", marginBottom: 8 }}>
+          <LogoMark size={34} />
+        </div>
         © TravelEase · Holidays planned by people who love travel
       </footer>
       <a className="wa-float" href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer">

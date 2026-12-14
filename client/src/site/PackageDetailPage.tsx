@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { apiGet, errorMessage } from "../api";
 import type { PackageDetail } from "../../../shared/types";
-import { asStrings, emojiFor, gradient } from "./ui";
+import { asStrings } from "./ui";
+import PackImage from "./PackImage";
+import BookingBox from "./BookingBox";
+import PackageReviews from "./PackageReviews";
 
 export default function PackageDetailPage() {
   const { id } = useParams();
@@ -22,15 +25,26 @@ export default function PackageDetailPage() {
   const p = detail.package;
   const activities = asStrings(p.itinerary.activities);
   const inclusions = asStrings(p.itinerary.inclusions);
+  const route = detail.destinations.map((d) => d.city).join(" · ");
 
   return (
     <div className="container">
-      <div className="detail-banner" style={{ background: gradient(p.id) }}>{emojiFor(activities)}</div>
+      <PackImage
+        id={p.id}
+        name={p.name}
+        activities={activities}
+        height={340}
+        radius={26}
+        className="banner"
+      >
+        <div className="banner-text">
+          <h1>{p.name}</h1>
+          <p>{p.duration_days} days{route ? ` · ${route}` : ""}</p>
+        </div>
+      </PackImage>
+
       <div className="detail-layout">
         <div>
-          <h2>{p.name}</h2>
-          <p className="muted">{p.duration_days} days</p>
-
           <div className="card">
             <h3>Highlights</h3>
             <div className="chips">
@@ -53,11 +67,15 @@ export default function PackageDetailPage() {
 
           <div className="card">
             <h3>Upcoming departures</h3>
-            {detail.departures.length === 0 && <p className="muted">No upcoming departures yet.</p>}
+            {detail.departures.length === 0 && (
+              <p className="muted">No upcoming departures yet.</p>
+            )}
             <div className="scroll">
               <table>
                 <thead>
-                  <tr><th>Start date</th><th>Price per person</th><th>Seats left</th><th>Status</th></tr>
+                  <tr>
+                    <th>Start date</th><th>Price per person</th><th>Seats left</th><th>Status</th>
+                  </tr>
                 </thead>
                 <tbody>
                   {detail.departures.map((d) => (
@@ -65,26 +83,35 @@ export default function PackageDetailPage() {
                       <td>{d.start_date}</td>
                       <td>₹{Number(d.price_per_person).toLocaleString("en-IN")}</td>
                       <td>{d.seats_left}</td>
-                      <td><span className={`badge ${d.availability.split(" ")[0]}`}>{d.availability}</span></td>
+                      <td>
+                        <span className={`badge ${d.availability.split(" ")[0]}`}>
+                          {d.availability}
+                        </span>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
           </div>
+
+          <PackageReviews packageId={p.id} />
         </div>
 
-        <div className="card">
-          <p className="price">
-            ₹{Number(p.base_price).toLocaleString("en-IN")} <small>per person</small>
-          </p>
-          <p className="muted">Group discounts apply automatically: 5% for 4+ travellers, 10% for 6+.</p>
-          <Link to="/contact" className="btn accent" style={{ display: "block", textAlign: "center" }}>
-            Enquire to book
-          </Link>
-          <p className="muted" style={{ marginTop: 10 }}>Online booking arrives with login, in the next step.</p>
+        <div>
+          <div className="card">
+            <p className="price">
+              ₹{Number(p.base_price).toLocaleString("en-IN")} <small>per person</small>
+            </p>
+            <p className="muted">
+              Group discounts apply automatically: 5% for 4+ travellers, 10% for 6+.
+            </p>
+          </div>
+          <BookingBox departures={detail.departures} />
         </div>
       </div>
     </div>
   );
 }
+
+// END
