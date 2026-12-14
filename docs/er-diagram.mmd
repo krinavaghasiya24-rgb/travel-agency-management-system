@@ -1,0 +1,116 @@
+erDiagram
+    users ||--o| customers : "login for"
+    users ||--o| agents : "login for"
+    customers ||--o{ bookings : places
+    customers ||--o{ enquiries : sends
+    agents ||--o{ bookings : handles
+    agents ||--o{ agents : manages
+    packages ||--o{ departures : has
+    packages ||--o{ package_destinations : visits
+    destinations ||--o{ package_destinations : "part of"
+    departures ||--o{ bookings : receives
+    coupons ||--o{ bookings : discounts
+    bookings ||--o{ booking_travellers : includes
+    bookings ||--o{ payments : "paid by"
+    bookings ||--o| reviews : "reviewed in"
+
+    users {
+        bigint id PK
+        text email UK
+        text password_hash
+        text role
+    }
+    customers {
+        bigint id PK
+        text name
+        text email UK
+        text phone
+        text city
+        bigint user_id FK
+    }
+    agents {
+        bigint id PK
+        text name
+        text email UK
+        bigint manager_id FK
+        bigint user_id FK
+    }
+    destinations {
+        bigint id PK
+        text city
+        text country
+        text region
+    }
+    packages {
+        bigint id PK
+        text name
+        int duration_days
+        numeric base_price
+        jsonb itinerary
+    }
+    package_destinations {
+        bigint package_id PK
+        bigint destination_id PK
+        int day_number
+    }
+    departures {
+        bigint id PK
+        bigint package_id FK
+        date start_date
+        int capacity
+        int seats_booked
+        numeric price_per_person
+    }
+    coupons {
+        bigint id PK
+        text code UK
+        text kind
+        numeric value
+        date expires_on
+    }
+    bookings {
+        bigint id PK
+        bigint customer_id FK
+        bigint departure_id FK
+        bigint agent_id FK
+        bigint coupon_id FK
+        int num_travellers
+        text status
+        numeric total_price
+        timestamptz booked_at
+    }
+    booking_travellers {
+        bigint id PK
+        bigint booking_id FK
+        text traveller_name
+        int age
+    }
+    payments {
+        bigint id PK
+        bigint booking_id FK
+        numeric amount
+        text method
+        timestamptz paid_at
+    }
+    reviews {
+        bigint id PK
+        bigint booking_id FK
+        int rating
+        text comment
+    }
+    enquiries {
+        bigint id PK
+        text kind
+        text name
+        text email
+        jsonb details
+        text status
+    }
+    audit_log {
+        bigint id PK
+        text table_name
+        bigint row_id
+        jsonb old_value
+        jsonb new_value
+        timestamptz changed_at
+    }

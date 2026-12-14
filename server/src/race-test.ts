@@ -1,11 +1,25 @@
 import { pool } from "./db";
+import { isRecord } from "./http";
 
 const BASE = "http://localhost:4000";
 
-async function book(customerId: number, departureId: number): Promise<number> {
-  const res = await fetch(`${BASE}/api/bookings`, {
+async function login(): Promise<string> {
+  const res = await fetch(`${BASE}/api/auth/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: "admin@travel.test", password: "Admin@12345" }),
+  });
+  const data: unknown = await res.json();
+  if (!isRecord(data) || typeof data.token !== "string") {
+    throw new Error("Login failed. Run npm run create-staff first.");
+  }
+  return data.token;
+}
+
+async function book(token: string, customerId: number, departureId: number): Promise<number> {
+  const res = await fetch(`${BASE}/api/bookings`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
     body: JSON.stringify({
       customer_id: customerId,
       departure_id: departureId,
@@ -18,6 +32,8 @@ async function book(customerId: number, departureId: number): Promise<number> {
 }
 
 async function main(): Promise<void> {
+  const token = await login();
+
   const created = await pool.query<{ id: number }>(
     `INSERT INTO departures (package_id, start_date, capacity, seats_booked, price_per_person)
      VALUES (1, CURRENT_DATE + 30, 3, 2, 18000)
@@ -27,7 +43,10 @@ async function main(): Promise<void> {
   console.log(`Created departure ${departureId} with exactly 1 seat left.`);
   console.log("Sending two booking requests at the same moment...");
 
-  const statuses = await Promise.all([book(1, departureId), book(2, departureId)]);
+  const statuses = await Promise.all([
+    book(token, 1, departureId),
+    book(token, 2, departureId),
+  ]);
 
   const final = await pool.query<{ seats_booked: number; capacity: number }>(
     "SELECT seats_booked, capacity FROM departures WHERE id = $1",
@@ -47,3 +66,5 @@ main()
     process.exitCode = 1;
   })
   .finally(() => pool.end());
+
+// END
