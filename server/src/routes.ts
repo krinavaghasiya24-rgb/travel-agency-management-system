@@ -12,6 +12,7 @@ import { rescheduleRouter } from "./reschedule";
 import { customersRouter } from "./customers";
 import { reviewsRouter } from "./reviews";
 import { dashboardRouter } from "./dashboard";
+import { couponsRouter } from "./coupons";
 import { cancelGuard, customerBookingGuard, requireAuth, requireRole } from "./auth";
 
 export const router = Router();
@@ -27,6 +28,7 @@ router.post("/bookings/:id/confirm", staff);
 router.post("/bookings/:id/complete", staff);
 router.get("/bookings/:id/reschedule-options", staff);
 router.post("/bookings/:id/reschedule", staff);
+router.get("/coupons/check", requireAuth);
 router.get("/audit", management);
 router.get("/enquiries", staff);
 router.post("/enquiries/:id/status", staff);
@@ -51,5 +53,6 @@ router.use(rescheduleRouter);
 router.use(customersRouter);
 router.use(reviewsRouter);
 router.use(dashboardRouter);
+router.use(couponsRouter);
 
 // END

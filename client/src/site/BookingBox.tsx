@@ -3,7 +3,8 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { apiGet, apiPost, errorMessage } from "../api";
 import { useAuth } from "../auth";
 import type {
-  CreateBookingRequest,
+  CouponCheck,
+  CreateBookingCouponRequest,
   CreateBookingResponse,
   DepartureQuote,
   DepartureRow,
@@ -30,6 +31,10 @@ export default function BookingBox({ departures }: { departures: DepartureRow[] 
     { name: user?.name ?? "", age: "30" },
   ]);
   const [quote, setQuote] = useState<DepartureQuote | null>(null);
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCode, setAppliedCode] = useState<string | null>(null);
+  const [couponCheck, setCouponCheck] = useState<CouponCheck | null>(null);
+  const [couponMsg, setCouponMsg] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -51,6 +56,41 @@ export default function BookingBox({ departures }: { departures: DepartureRow[] 
       .catch((e: unknown) => setError(errorMessage(e)));
   }, [departureId, count]);
 
+  // Re-check the coupon whenever the departure or number of travellers changes
+  useEffect(() => {
+    if (appliedCode === null || departureId === null) {
+      setCouponCheck(null);
+      return;
+    }
+    const params = new URLSearchParams({
+      departure_id: String(departureId),
+      travellers: String(count),
+      code: appliedCode,
+    });
+    apiGet<CouponCheck>(`/coupons/check?${params.toString()}`)
+      .then((c) => {
+        setCouponCheck(c);
+        setCouponMsg(c.coupon_id === null ? c.message : "");
+      })
+      .catch((e: unknown) => setCouponMsg(errorMessage(e)));
+  }, [appliedCode, departureId, count]);
+
+  const couponOk = couponCheck !== null && couponCheck.coupon_id !== null;
+  const finalTotal = couponOk && couponCheck ? couponCheck.total_price : quote?.total_price;
+
+  function applyCoupon() {
+    const code = couponInput.trim().toUpperCase();
+    if (code === "") return;
+    setCouponMsg("");
+    setAppliedCode(code);
+  }
+
+  function removeCoupon() {
+    setAppliedCode(null);
+    setCouponInput("");
+    setCouponMsg("");
+  }
+
   function chooseDeparture(id: number) {
     setDepartureId(id);
     const dep = available.find((d) => d.id === id);
@@ -62,7 +102,7 @@ export default function BookingBox({ departures }: { departures: DepartureRow[] 
     setTravellers((list) => {
       if (n <= list.length) return list.slice(0, n);
       const extra: TravellerForm[] = [];
-      for (let i = list.length; i < n; i++) extra.push({ name: "", age: "30" });
+      for (let i = list.length; i !== n; i++) extra.push({ name: "", age: "30" });
       return [...list, ...extra];
     });
   }
@@ -82,18 +122,19 @@ export default function BookingBox({ departures }: { departures: DepartureRow[] 
         setError("Please enter the name of every traveller");
         return;
       }
-      if (!Number.isInteger(age) || age < 0 || age > 120) {
+      if (!Number.isInteger(age) || Math.min(Math.max(age, 0), 120) !== age) {
         setError("Ages must be whole numbers from 0 to 120");
         return;
       }
       people.push({ traveller_name: t.name.trim(), age });
     }
 
-    const body: CreateBookingRequest = {
+    const body: CreateBookingCouponRequest = {
       customer_id: user.customer_id ?? 0,
       departure_id: departureId,
       agent_id: null,
       travellers: people,
+      coupon_code: couponOk ? appliedCode : null,
     };
     setBusy(true);
     try {
@@ -184,6 +225,25 @@ export default function BookingBox({ departures }: { departures: DepartureRow[] 
         </div>
       ))}
 
+      <p className="muted" style={{ marginBottom: 4 }}>Coupon code</p>
+      {couponOk && appliedCode ? (
+        <div className="success" style={{ display: "flex", justifyContent: "space-between" }}>
+          <span>{appliedCode} applied</span>
+          <button type="button" className="btn" onClick={removeCoupon}>Remove</button>
+        </div>
+      ) : (
+        <div className="row" style={{ marginBottom: 6 }}>
+          <input
+            style={{ flex: 1, minWidth: 120 }}
+            placeholder="e.g. WELCOME10"
+            value={couponInput}
+            onChange={(e) => setCouponInput(e.target.value)}
+          />
+          <button type="button" className="btn" onClick={applyCoupon}>Apply</button>
+        </div>
+      )}
+      {couponMsg !== "" && <div className="error">{couponMsg}</div>}
+
       {quote && (
         <div style={{ background: "#eaf4f5", borderRadius: 10, padding: 12, margin: "12px 0" }}>
           <div className="row" style={{ justifyContent: "space-between", margin: 0 }}>
@@ -196,9 +256,15 @@ export default function BookingBox({ departures }: { departures: DepartureRow[] 
               <span>-{money(quote.discount)}</span>
             </div>
           )}
+          {couponOk && couponCheck && (
+            <div className="row" style={{ justifyContent: "space-between", margin: 0, color: "#166534" }}>
+              <span>Coupon {appliedCode}</span>
+              <span>-{money(couponCheck.discount)}</span>
+            </div>
+          )}
           <div className="row" style={{ justifyContent: "space-between", margin: 0, fontWeight: 700 }}>
             <span>Total</span>
-            <span>{money(quote.total_price)}</span>
+            <span>{finalTotal ? money(finalTotal) : ""}</span>
           </div>
         </div>
       )}
@@ -212,7 +278,7 @@ export default function BookingBox({ departures }: { departures: DepartureRow[] 
         {busy ? "Booking…" : "Confirm booking"}
       </button>
       <p className="muted" style={{ marginTop: 8 }}>
-        Your seats are held right away. Payment comes in the next step.
+        Your seats are held right away. You pay on the next step.
       </p>
     </div>
   );

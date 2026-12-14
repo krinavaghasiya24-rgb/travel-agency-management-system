@@ -6,6 +6,7 @@ import type { PackageCardRow } from "../../../shared/types";
 import PackageCard from "./PackageCard";
 import PackImage from "./PackImage";
 import Testimonials from "./Testimonials";
+import Offers from "./Offers";
 
 const WHY = [
   { icon: "🛡️", title: "Safe booking", text: "Seats are locked in the database, so a trip is never overbooked." },
@@ -110,6 +111,8 @@ export default function Home() {
           <Link to="/packages" className="btn">See all packages</Link>
         </p>
       </section>
+
+      <Offers />
 
       <section className="section">
         <h2 className="section-title">Why book with us</h2>

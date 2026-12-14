@@ -525,3 +525,51 @@ export interface DashboardData {
   statuses: CountPoint[];
   recent: RecentBookingRow[];
 }
+export type CouponKind = "percent" | "fixed";
+
+export interface CouponInput {
+  code: string;
+  description: string;
+  kind: CouponKind;
+  value: number;
+  min_amount: number;
+  max_uses: number | null;
+  expires_on: string | null;
+  show_on_site: boolean;
+}
+
+export interface CouponRow {
+  id: number;
+  code: string;
+  description: string;
+  kind: CouponKind;
+  value: string;
+  min_amount: string;
+  max_uses: number | null;
+  expires_on: string | null;
+  active: boolean;
+  show_on_site: boolean;
+  created_at: string;
+  uses: number;
+}
+
+export interface CouponCheck {
+  price_before: string;
+  coupon_id: number | null;
+  discount: string;
+  message: string;
+  total_price: string;
+}
+
+export interface OfferRow {
+  code: string;
+  description: string;
+  kind: CouponKind;
+  value: string;
+  min_amount: string;
+  expires_on: string | null;
+}
+
+export interface CreateBookingCouponRequest extends CreateBookingRequest {
+  coupon_code: string | null;
+}

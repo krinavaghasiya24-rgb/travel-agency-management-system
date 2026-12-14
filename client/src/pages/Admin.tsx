@@ -5,6 +5,7 @@ import Packages from "./Packages";
 import ManagePackages from "./ManagePackages";
 import Bookings from "./Bookings";
 import Customers from "./Customers";
+import Coupons from "./Coupons";
 import Enquiries from "./Enquiries";
 import Reports from "./Reports";
 import Audit from "./Audit";
@@ -18,6 +19,7 @@ type Tab =
   | "newbooking"
   | "customers"
   | "manage"
+  | "coupons"
   | "enquiries"
   | "reports"
   | "explore"
@@ -29,6 +31,7 @@ const ALL: { id: Tab; label: string; roles: Role[] }[] = [
   { id: "newbooking", label: "New booking", roles: ["admin", "manager", "agent"] },
   { id: "customers", label: "Customers", roles: ["admin", "manager", "agent"] },
   { id: "manage", label: "Manage packages", roles: ["admin", "manager"] },
+  { id: "coupons", label: "Coupons", roles: ["admin", "manager"] },
   { id: "enquiries", label: "Enquiries", roles: ["admin", "manager", "agent"] },
   { id: "reports", label: "Reports", roles: ["admin", "manager"] },
   { id: "explore", label: "Explore", roles: ["admin", "manager"] },
@@ -68,6 +71,7 @@ export default function Admin() {
         {current === "newbooking" && <Packages />}
         {current === "customers" && <Customers />}
         {current === "manage" && <ManagePackages />}
+        {current === "coupons" && <Coupons />}
         {current === "enquiries" && <Enquiries />}
         {current === "reports" && <Reports />}
         {current === "explore" && <Explore />}

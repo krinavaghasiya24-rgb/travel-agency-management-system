@@ -6,7 +6,7 @@ import type {
   BookingListRow,
   Paginated,
   TravellerInput,
-  CreateBookingRequest,
+  CreateBookingCouponRequest,
   CreateBookingResponse,
 } from "../../shared/types";
 
@@ -20,7 +20,7 @@ function isValidAge(v: unknown): v is number {
   return typeof v === "number" && Number.isInteger(v) && Math.min(Math.max(v, 0), 120) === v;
 }
 
-function parseCreateBooking(raw: unknown): CreateBookingRequest | null {
+function parseCreateBooking(raw: unknown): CreateBookingCouponRequest | null {
   if (!isRecord(raw)) return null;
 
   const customerId = posInt(raw.customer_id);
@@ -45,7 +45,19 @@ function parseCreateBooking(raw: unknown): CreateBookingRequest | null {
     travellers.push({ traveller_name: name, age });
   }
 
-  return { customer_id: customerId, departure_id: departureId, agent_id: agentId, travellers };
+  const rawCoupon = raw.coupon_code;
+  let couponCode: string | null = null;
+  if (typeof rawCoupon === "string" && rawCoupon.trim() !== "") {
+    couponCode = rawCoupon.trim().toUpperCase().slice(0, 20);
+  }
+
+  return {
+    customer_id: customerId,
+    departure_id: departureId,
+    agent_id: agentId,
+    travellers,
+    coupon_code: couponCode,
+  };
 }
 
 bookingsRouter.get("/bookings", async (req, res) => {
@@ -89,6 +101,12 @@ interface DepartureLock {
   capacity: number;
   seats_booked: number;
   bookable: boolean;
+}
+
+interface CouponResult {
+  coupon_id: number | null;
+  discount: string;
+  message: string;
 }
 
 bookingsRouter.post("/bookings", async (req, res) => {
@@ -135,13 +153,36 @@ bookingsRouter.post("/bookings", async (req, res) => {
       count,
     ]);
 
-    const booking = await client.query<{ id: number }>(loadQuery("booking_insert"), [
-      input.customer_id,
-      input.departure_id,
-      input.agent_id,
-      count,
-      price.rows[0].total,
-    ]);
+    // The coupon row is locked too, so a limited coupon cannot be used twice at once
+    let couponId: number | null = null;
+    let discount = "0";
+    if (input.coupon_code !== null) {
+      const check = await client.query<CouponResult>(loadQuery("booking_coupon"), [
+        input.coupon_code,
+        price.rows[0].total,
+      ]);
+      const verdict = check.rows[0];
+      if (verdict.coupon_id === null) {
+        await client.query("ROLLBACK");
+        res.status(409).json({ error: verdict.message });
+        return;
+      }
+      couponId = verdict.coupon_id;
+      discount = verdict.discount;
+    }
+
+    const booking = await client.query<{ id: number; total_price: string }>(
+      loadQuery("booking_insert"),
+      [
+        input.customer_id,
+        input.departure_id,
+        input.agent_id,
+        count,
+        price.rows[0].total,
+        couponId,
+        discount,
+      ],
+    );
     const bookingId = booking.rows[0].id;
 
     for (const t of input.travellers) {
@@ -157,7 +198,7 @@ bookingsRouter.post("/bookings", async (req, res) => {
 
     const body: CreateBookingResponse = {
       booking_id: bookingId,
-      total_price: price.rows[0].total,
+      total_price: booking.rows[0].total_price,
       seats_left: seatsLeft - count,
     };
     res.status(201).json(body);
