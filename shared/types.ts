@@ -590,3 +590,54 @@ export interface DestinationDetail {
   destination: Destination;
   packages: PackageCardTyped[];
 }
+export type VendorKind = "hotel" | "transport" | "guide";
+
+export interface VendorInput {
+  kind: VendorKind;
+  name: string;
+  city: string;
+  phone: string;
+  email: string;
+  rate: number;
+}
+
+export interface VendorRow {
+  id: number;
+  kind: VendorKind;
+  name: string;
+  city: string;
+  phone: string | null;
+  email: string | null;
+  rate: string;
+  active: boolean;
+  available: boolean | null;
+  upcoming_blocks: number;
+}
+
+export interface VendorBlockInput {
+  start_date: string;
+  end_date: string;
+  note: string;
+}
+
+export interface VendorBlockRow {
+  id: number;
+  vendor_id: number;
+  start_date: string;
+  end_date: string;
+  note: string;
+}
+
+export interface AgentRow {
+  id: number;
+  name: string;
+  email: string;
+  manager_name: string | null;
+  bookings: number;
+}
+
+export interface AgentInput {
+  name: string;
+  email: string;
+  manager_id: number | null;
+}

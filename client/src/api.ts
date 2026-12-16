@@ -52,14 +52,24 @@ export async function apiPost<T>(path: string, body?: unknown): Promise<T> {
   return parse<T>(res);
 }
 
-export async function downloadCsv(name: string): Promise<void> {
-  const res = await fetch(`${API_BASE}/reports/export/${name}`, { headers: authHeaders() });
+export type ReportFormat = "csv" | "xlsx" | "pdf";
+
+const REPORT_PATH: Record<ReportFormat, string> = {
+  csv: "export",
+  xlsx: "xlsx",
+  pdf: "pdf",
+};
+
+export async function downloadReport(name: string, format: ReportFormat): Promise<void> {
+  const res = await fetch(`${API_BASE}/reports/${REPORT_PATH[format]}/${name}`, {
+    headers: authHeaders(),
+  });
   if (!res.ok) throw new Error(`Download failed (${res.status})`);
   const blob = await res.blob();
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `${name}.csv`;
+  link.download = `${name}.${format}`;
   link.click();
   URL.revokeObjectURL(url);
 }

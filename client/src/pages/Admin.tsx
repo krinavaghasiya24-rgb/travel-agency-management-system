@@ -6,6 +6,8 @@ import ManagePackages from "./ManagePackages";
 import Bookings from "./Bookings";
 import Customers from "./Customers";
 import Coupons from "./Coupons";
+import Vendors from "./Vendors";
+import DataTools from "./DataTools";
 import Enquiries from "./Enquiries";
 import Reports from "./Reports";
 import Audit from "./Audit";
@@ -20,10 +22,12 @@ type Tab =
   | "customers"
   | "manage"
   | "coupons"
+  | "vendors"
   | "enquiries"
   | "reports"
   | "explore"
-  | "audit";
+  | "audit"
+  | "tools";
 
 const ALL: { id: Tab; label: string; roles: Role[] }[] = [
   { id: "dashboard", label: "Dashboard", roles: ["admin", "manager"] },
@@ -32,10 +36,12 @@ const ALL: { id: Tab; label: string; roles: Role[] }[] = [
   { id: "customers", label: "Customers", roles: ["admin", "manager", "agent"] },
   { id: "manage", label: "Manage packages", roles: ["admin", "manager"] },
   { id: "coupons", label: "Coupons", roles: ["admin", "manager"] },
+  { id: "vendors", label: "Vendors", roles: ["admin", "manager"] },
   { id: "enquiries", label: "Enquiries", roles: ["admin", "manager", "agent"] },
   { id: "reports", label: "Reports", roles: ["admin", "manager"] },
   { id: "explore", label: "Explore", roles: ["admin", "manager"] },
   { id: "audit", label: "Audit log", roles: ["admin", "manager"] },
+  { id: "tools", label: "Agents & cleanup", roles: ["admin"] },
 ];
 
 export default function Admin() {
@@ -72,10 +78,12 @@ export default function Admin() {
         {current === "customers" && <Customers />}
         {current === "manage" && <ManagePackages />}
         {current === "coupons" && <Coupons />}
+        {current === "vendors" && <Vendors />}
         {current === "enquiries" && <Enquiries />}
         {current === "reports" && <Reports />}
         {current === "explore" && <Explore />}
         {current === "audit" && <Audit />}
+        {current === "tools" && <DataTools />}
       </main>
     </>
   );

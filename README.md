@@ -4,10 +4,23 @@ A full-stack travel agency system on **PostgreSQL**, with an **Express + TypeScr
 (`pg` library, no ORM) and a **React + TypeScript** website. It has a public site for
 customers and a staff panel for admin, manager and agent roles.
 
+## Features
+**Customer website:** home page with search, packages with filters and trip types, destination
+pages, package pages with itinerary, departures and reviews, signup and login, booking with
+group discounts and coupon codes, demo payment with a printable receipt, My bookings with
+cancel and review, enquiry forms (package, flight, hotel, cab, visa), About, Contact, FAQ,
+and a WhatsApp button.
+
+**Staff panel:** dashboard with charts, bookings (filter, confirm, complete, reschedule, cancel,
+cash payment), customers with booking history, package and departure management, coupons and
+offers, hotel, transport and guide vendors with availability, enquiries inbox, six reports with
+CSV, Excel and PDF export, audit log, agents and cleanup. Admin, manager and agent roles see
+different tabs and the API enforces the same rules.
+
 ## Stack
 - PostgreSQL 16 or newer, with hand-written SQL: every query is a `.sql` file in `db/queries`,
   and values are always passed as `$1, $2`, never joined into the SQL text
-- Node.js 20 or newer, Express, TypeScript, `pg`, `jsonwebtoken`, `bcryptjs`
+- Node.js 20 or newer, Express, TypeScript, `pg`, `jsonwebtoken`, `bcryptjs`, `exceljs`, `pdfkit`
 - React, Vite, React Router, Recharts
 - Row and API types shared by both sides in `shared/types.ts`, with no `any`
 
@@ -43,12 +56,13 @@ customers and a staff panel for admin, manager and agent roles.
    npm run dev            # website on http://localhost:5173
    ```
 
-Open http://localhost:5173.
+Open http://localhost:5173. Photos go in `client/public/images/` (`hero.jpg`) and
+`client/public/images/packages/` (for example `goa.jpg`). A package without a photo shows a
+coloured card with an icon instead.
 
 `npm run seed` can be run again at any time to reset the sample data. It clears customers,
-agents, bookings, payments, reviews and enquiries. It does not clear user accounts or coupons,
-so run `npm run create-staff` again afterwards to relink the agent login, and use a new email
-if you sign up as a customer again.
+agents, bookings, payments, reviews and enquiries. It does not clear user accounts, coupons or
+vendors, so run `npm run create-staff` again afterwards to relink the agent login.
 
 ## Development logins
 | Role | Email | Password |
@@ -67,30 +81,27 @@ db/seed.sql      generated sample data
 server/src/      Express API
 client/src/      React website (site/ = public pages, pages/ = staff panel)
 shared/types.ts  row and API types used by both sides
-docs/            ER diagram and EXPLAIN output
+docs/            EXPLAIN output before and after the indexes
 ```
-
-## ER diagram
-![ER diagram](docs/er-diagram.png)
 
 ## Where each concept is demonstrated
 | # | Concept | SQL file | Where to see it in the app |
 |---|---|---|---|
-| 1 | Schema design, normalisation (3NF) | `db/migrations/001` to `012` | ER diagram above. Travellers are a separate table because one booking has many travellers, each with their own name and age |
+| 1 | Schema design, normalisation (3NF) | `db/migrations/001` to `012` | Each fact is stored once. Travellers are a separate table because one booking has many travellers, each with their own name and age |
 | 2 | Data types | `004`, `006`, `008` | NUMERIC(10,2) money, DATE departures, TIMESTAMPTZ booking time, JSONB itinerary |
-| 3 | Constraints | `001`, `004`, `006`, `011`, `020` | Staff panel, Manage packages and Coupons forms show readable messages (`server/src/http.ts`) |
+| 3 | Constraints | `001`, `004`, `006`, `011`, `020`, `023` | Staff forms show readable messages (`server/src/http.ts`) |
 | 4 | One-to-many and many-to-many | `package_destinations_list.sql`, `package_upcoming_departures.sql` | Any package page: route in visit order, departures with seats left |
-| 5 | Foreign key actions | `005`, `006`, `008`, `009` | Delete a package or customer that has bookings (blocked). See the SQL demos below |
-| 6 | CRUD with parameterised queries | `package_insert.sql`, `customer_insert.sql`, `departure_update.sql` and others | Staff panel: Manage packages, Customers, Bookings, New booking |
+| 5 | Foreign key actions | `005`, `006`, `008`, `009` | Staff panel: delete a package with departures (blocked), delete a booking (travellers removed), delete an agent (their bookings keep no agent) |
+| 6 | CRUD with parameterised queries | `package_insert.sql`, `customer_insert.sql`, `departure_update.sql`, `vendor_insert.sql` and others | Manage packages, Customers, Vendors, Agents and cleanup |
 | 7 | Filtering, sorting, search, pagination | `bookings_list.sql` | Staff panel, Bookings tab |
 | 8 | INNER JOIN and LEFT JOIN | `bookings_list.sql`, `packages_without_departures.sql` | Bookings tab. Packages with no departures: bottom of Manage packages |
 | 9 | Aggregates, GROUP BY, HAVING | `report_revenue_by_destination.sql`, `report_frequent_customers.sql` | Reports tab |
-| 10 | CASE expressions | `package_upcoming_departures.sql` | Open / Almost full / Full badges on package pages |
+| 10 | CASE expressions | `package_upcoming_departures.sql`, `022_create_v_package_cards.sql` | Open / Almost full / Full badges, and the trip type filter |
 | 11 | Subqueries and CTEs | `report_*.sql`, `coupon_check.sql` | Reports tab |
-| 12 | Views | `016_create_views.sql` (`v_booking_summary`) | Dashboard, Recent bookings table |
-| 13 | Transactions | `server/src/bookings.ts`, `bookingActions.ts`, `payments.ts`, `reschedule.ts` | Booking, cancelling, paying, rescheduling |
+| 12 | Views | `016_create_views.sql`, `022_create_v_package_cards.sql` | Dashboard recent bookings, package cards |
+| 13 | Transactions | `server/src/bookings.ts`, `bookingActions.ts`, `payments.ts`, `reschedule.ts`, `adminTools.ts` | Booking, cancelling, paying, rescheduling, deleting |
 | 14 | Indexes and EXPLAIN | `015_create_indexes.sql` | See the EXPLAIN section below |
-| 15 | CSV export | `server/src/reports.ts` | Reports tab, Download CSV |
+| 15 | CSV export | `server/src/reports.ts` | Reports tab, CSV button (Excel and PDF in `exportFiles.ts`) |
 | 16 | Window functions | `report_monthly_growth.sql`, `report_agent_leaderboard.sql` | Reports tab: RANK, LAG, running total |
 | 17 | Row locking (FOR UPDATE) | `departure_lock.sql`, `server/src/race-test.ts` | `npm run race`, two bookings for the last seat |
 | 18 | Triggers | `014_create_booking_status_trigger.sql`, `019_review_rules.sql` | Staff panel, Audit log tab |
@@ -103,8 +114,8 @@ docs/            ER diagram and EXPLAIN output
 | 25 | Typed database rows | `shared/types.ts` | Every query result and API response is typed, with no `any` |
 
 ## Reports page
-Staff panel, Reports tab. Each report is its own file in `db/queries/`:
-revenue by destination and month, month-over-month growth, agent leaderboard,
+Staff panel, Reports tab. Each report is its own file in `db/queries/` and can be downloaded as
+CSV, Excel or PDF: revenue by destination and month, month-over-month growth, agent leaderboard,
 repeat customer rate, seat utilisation, and average rating per package.
 
 ## EXPLAIN before and after indexes
@@ -125,27 +136,25 @@ A departure cannot be overbooked, even when two agents book the last seat at the
 Run `npm run race` in `server` (with the API running). It creates a departure with one seat left
 and sends two bookings together. Expected: one `HTTP 201`, one `HTTP 409`, then `PASS`.
 
-## Foreign key action demos
-Run these in pgAdmin's Query Tool, one at a time. `ROLLBACK` undoes them.
-```sql
--- ON DELETE CASCADE: deleting a booking removes its travellers
-BEGIN;
-DELETE FROM bookings WHERE id = 1201;
-SELECT count(*) FROM booking_travellers WHERE booking_id = 1201;   -- 0
-ROLLBACK;
+## Foreign key actions
+All three are shown in the staff panel:
+- `ON DELETE RESTRICT`: Manage packages, delete a package that has departures. It is refused.
+- `ON DELETE CASCADE`: Agents and cleanup, delete a booking that has no payments. Its travellers are removed too.
+- `ON DELETE SET NULL`: Agents and cleanup, delete an agent. Their bookings stay, with no agent.
 
--- ON DELETE SET NULL: removing an agent clears the agent on their bookings
+## Read-only analyst role
+The `analyst` database role can read the booking summary view and the monthly sales view, but it
+cannot read or change the underlying tables. Created in `017_jsonb_index_and_analyst_role.sql`.
+```sql
 BEGIN;
-DELETE FROM agents WHERE id = 5;
-SELECT count(*) FROM bookings WHERE agent_id IS NULL;              -- larger than before
+SET LOCAL ROLE analyst;
+SELECT count(*) FROM v_booking_summary;                -- works
+UPDATE bookings SET status = 'pending' WHERE id = 1;   -- ERROR: permission denied for table bookings
 ROLLBACK;
 ```
-`ON DELETE RESTRICT` is shown in the app: Manage packages, delete Goa Beach Escape, and it is refused.
-
-
 
 ## Known limitations
-- Payment is a demo screen: no real money moves and no card details are stored.
-- The staff panel can cancel bookings but has no screen to delete a booking or an agent.
-  Those foreign key actions are shown with SQL above.
-- Hotel, transport and guide vendors, Excel and PDF export, and destination pages are not built yet.
+- Payment is a demo screen: no real money moves and no card details are stored. A gateway such
+  as Razorpay would replace `server/src/payments.ts` and the Pay button.
+- Vendors and their blocked dates are managed by staff, but they are not yet linked to individual
+  bookings.

@@ -4,6 +4,7 @@ import "dotenv/config";
 import { pool } from "./db";
 import { router } from "./routes";
 import { reportsRouter } from "./reports";
+import { exportRouter } from "./exportFiles";
 import { extrasRouter } from "./extras";
 import { authRouter } from "./authRoutes";
 import { requireRole } from "./auth";
@@ -33,6 +34,7 @@ app.use(
   management,
 );
 app.use("/api", reportsRouter);
+app.use("/api", exportRouter);
 app.use("/api", extrasRouter);
 
 const port = Number(process.env.PORT ?? 4000);

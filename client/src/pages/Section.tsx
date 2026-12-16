@@ -1,6 +1,13 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { downloadCsv, errorMessage } from "../api";
+import { downloadReport, errorMessage } from "../api";
+import type { ReportFormat } from "../api";
+
+const FORMATS: { id: ReportFormat; label: string }[] = [
+  { id: "csv", label: "CSV" },
+  { id: "xlsx", label: "Excel" },
+  { id: "pdf", label: "PDF" },
+];
 
 export default function Section(props: {
   title: string;
@@ -10,10 +17,10 @@ export default function Section(props: {
 }) {
   const [error, setError] = useState("");
 
-  async function download(name: string) {
+  async function download(name: string, format: ReportFormat) {
     setError("");
     try {
-      await downloadCsv(name);
+      await downloadReport(name, format);
     } catch (e: unknown) {
       setError(errorMessage(e));
     }
@@ -24,9 +31,18 @@ export default function Section(props: {
       <div className="row" style={{ justifyContent: "space-between" }}>
         <h3 style={{ margin: 0 }}>{props.title}</h3>
         {props.csv && (
-          <button className="btn" onClick={() => void download(props.csv ?? "")}>
-            Download CSV
-          </button>
+          <div className="row" style={{ margin: 0 }}>
+            <span className="muted">Download:</span>
+            {FORMATS.map((f) => (
+              <button
+                key={f.id}
+                className="btn"
+                onClick={() => void download(props.csv ?? "", f.id)}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
         )}
       </div>
       {error && <div className="error">{error}</div>}

@@ -1,0 +1,3 @@
+DELETE FROM bookings
+WHERE id = $1
+RETURNING id;

@@ -14,6 +14,8 @@ import { reviewsRouter } from "./reviews";
 import { dashboardRouter } from "./dashboard";
 import { couponsRouter } from "./coupons";
 import { destinationsRouter } from "./destinations";
+import { vendorsRouter } from "./vendors";
+import { adminToolsRouter } from "./adminTools";
 import { cancelGuard, customerBookingGuard, requireAuth, requireRole } from "./auth";
 
 export const router = Router();
@@ -40,6 +42,14 @@ router.get("/customers/:id/bookings", staff);
 router.post("/customers", management);
 router.post("/customers/:id", management);
 router.post("/customers/:id/delete", management);
+router.get("/vendors", staff);
+router.get("/vendors/:id/blocks", staff);
+router.post("/vendors", management);
+router.post("/vendors/:id/active", management);
+router.post("/vendors/:id/delete", management);
+router.post("/vendors/:id/blocks", management);
+router.post("/vendor-blocks/:id/delete", management);
+router.use("/admin", requireRole("admin"));
 
 router.use(bookingsRouter);
 router.use(bookingActionsRouter);
@@ -56,5 +66,7 @@ router.use(reviewsRouter);
 router.use(dashboardRouter);
 router.use(couponsRouter);
 router.use(destinationsRouter);
+router.use(vendorsRouter);
+router.use(adminToolsRouter);
 
 // END

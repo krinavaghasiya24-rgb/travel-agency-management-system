@@ -1,0 +1,3 @@
+DELETE FROM vendors
+WHERE id = $1
+RETURNING id;
