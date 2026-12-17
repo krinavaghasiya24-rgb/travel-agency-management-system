@@ -37,3 +37,4 @@ WHERE b.status IN ('confirmed', 'completed')
 GROUP BY 1;
 
 CREATE UNIQUE INDEX idx_mv_monthly_sales_month ON mv_monthly_sales (month);
+
