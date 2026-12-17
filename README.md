@@ -160,3 +160,26 @@ ROLLBACK;
   as Razorpay would replace `server/src/payments.ts` and the Pay button.
 - Vendors and their blocked dates are managed by staff, but they are not yet linked to individual
   bookings.
+
+## SQL Analytics
+
+### 1. Monthly Booking Trends
+Uses `mv_monthly_sales` to analyse monthly bookings, travellers and revenue.
+
+### 2. Destination Revenue
+Uses `v_destination_revenue` to identify destinations with the highest revenue.
+
+### 3. Agent Performance
+Analyses agent-wise bookings, revenue and payment collections.
+
+### 4. Booking Cancellation Analysis
+Calculates booking counts and percentages by booking status.
+
+### 5. Customer Spending
+Identifies the top customers by confirmed and completed booking spending.
+
+### 6. Outstanding Payments
+Identifies bookings with unpaid balances using `v_booking_summary`.
+
+### 7. Monthly Destination Revenue
+Uses `v_destination_monthly_revenue` to analyse revenue for each destination month by month.
