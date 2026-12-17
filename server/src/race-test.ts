@@ -3,18 +3,32 @@ import { isRecord } from "./http";
 
 const BASE = "http://localhost:4000";
 
+
+import "dotenv/config";
+
 async function login(): Promise<string> {
+  const email = process.env.ADMIN_EMAIL;
+  const password = process.env.ADMIN_PASSWORD;
+
+  if (!email || !password) {
+    throw new Error("ADMIN_EMAIL and ADMIN_PASSWORD must be set in .env");
+  }
+
   const res = await fetch(`${BASE}/api/auth/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email: "admin@travel.test", password: "Admin@12345" }),
+    body: JSON.stringify({ email, password }),
   });
+
   const data: unknown = await res.json();
+
   if (!isRecord(data) || typeof data.token !== "string") {
     throw new Error("Login failed. Run npm run create-staff first.");
   }
+
   return data.token;
 }
+
 
 async function book(token: string, customerId: number, departureId: number): Promise<number> {
   const res = await fetch(`${BASE}/api/bookings`, {
