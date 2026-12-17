@@ -120,15 +120,36 @@ Staff panel, Reports tab. Each report is its own file in `db/queries/` and can b
 CSV, Excel or PDF: revenue by destination and month, month-over-month growth, agent leaderboard,
 repeat customer rate, seat utilisation, and average rating per package.
 
+
 ## EXPLAIN before and after indexes
-On 1,200 bookings. Full output: `docs/explain-before.txt` and `docs/explain-after.txt`.
+
+On approximately 1,200 bookings, the same query was tested before and after using the `idx_bookings_status` index.
+
+Full output:
+- `docs/explain-before.txt`
+- `docs/explain-after.txt`
+
+Query used in both tests:
+
+```sql
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT *
+FROM bookings
+WHERE status = 'cancelled'
+  AND booked_at >= NOW() - INTERVAL '60 days';
 ```
-EXPLAIN ANALYZE SELECT * FROM bookings WHERE departure_id = 5;
-before: Seq Scan on bookings
-after:  Bitmap Heap Scan using idx_bookings_departure_id
-```
-On a table this small the time saved is under a millisecond. The change in plan is the point.
-PostgreSQL still scans the whole table for filters that match a large share of rows.
+
+**Before (sequential scan):**
+- PostgreSQL scanned the bookings table.
+- Execution time: 1.205 ms.
+
+**After (index-assisted scan):**
+- PostgreSQL used `idx_bookings_status` with a Bitmap Heap Scan.
+- Execution time: 7.143 ms.
+
+The indexed query was slower in this particular test because the table is small and the index scan involved additional disk reads. An index does not always improve execution time. PostgreSQL chooses a query plan based on its cost estimates and available data.
+
+The important point is that both tests used the same query, making the execution plans comparable.
 
 ## Overbooking protection
 A departure cannot be overbooked, even when two agents book the last seat at the same time.
