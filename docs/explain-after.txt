@@ -1,14 +1,19 @@
-"Bitmap Heap Scan on bookings  (cost=5.25..24.15 rows=36 width=70) (actual time=0.967..7.051 rows=38.00 loops=1)"
-"  Recheck Cond: (status = 'cancelled'::text)"
-"  Filter: (booked_at >= (now() - '60 days'::interval))"
-"  Rows Removed by Filter: 107"
-"  Heap Blocks: exact=16"
-"  Buffers: shared hit=2 read=15"
-"  ->  Bitmap Index Scan on idx_bookings_status  (cost=0.00..5.24 rows=145 width=0) (actual time=0.761..0.762 rows=145.00 loops=1)"
-"        Index Cond: (status = 'cancelled'::text)"
-"        Index Searches: 1"
-"        Buffers: shared read=1"
-"Planning:"
-"  Buffers: shared hit=149"
-"Planning Time: 21.623 ms"
-"Execution Time: 7.143 ms"
+Warm-cache index-assisted scan
+Query executed 3 times with normal PostgreSQL planner settings.
+Index used: idx_bookings_status
+
+Run 1:
+Execution Time: 0.205 ms
+Planning Time: 0.609 ms
+
+Run 2:
+Execution Time: 0.181 ms
+Planning Time: 0.140 ms
+
+Run 3:
+Execution Time: 0.152 ms
+Planning Time: 0.160 ms
+
+Average execution time: 0.179 ms
+Average planning time: 0.303 ms
+Plan: Bitmap Heap Scan with Bitmap Index Scan

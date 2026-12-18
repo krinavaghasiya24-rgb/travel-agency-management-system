@@ -1,7 +1,19 @@
+Warm-cache sequential scan baseline
+Query executed 3 times with enable_indexscan = off
+and enable_bitmapscan = off.
 
-Seq Scan on bookings  (cost=0.00..40.00 rows=36 width=70) (actual time=0.169..1.153 rows=38.00 loops=1)
-  Filter: ((status = 'cancelled'::text) AND (booked_at >= (now() - '60 days'::interval)))
-  Rows Removed by Filter: 1162
-  Buffers: shared hit=16
-Planning Time: 0.600 ms
-Execution Time: 1.205 ms
+Run 1:
+Execution Time: 0.361 ms
+Planning Time: 0.186 ms
+
+Run 2:
+Execution Time: 0.280 ms
+Planning Time: 0.189 ms
+
+Run 3:
+Execution Time: 0.420 ms
+Planning Time: 0.241 ms
+
+Average execution time: 0.354 ms
+Average planning time: 0.205 ms
+Plan: Sequential Scan
