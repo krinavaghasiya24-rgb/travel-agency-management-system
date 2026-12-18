@@ -120,10 +120,10 @@ Staff panel, Reports tab. Each report is its own file in `db/queries/` and can b
 CSV, Excel or PDF: revenue by destination and month, month-over-month growth, agent leaderboard,
 repeat customer rate, seat utilisation, and average rating per package.
 
-
 ## EXPLAIN before and after indexes
 
-On approximately 1,200 bookings, the same query was tested before and after using the `idx_bookings_status` index.
+The same query was tested three times using approximately
+1,200 bookings.
 
 Full output:
 - `docs/explain-before.txt`
@@ -137,28 +137,6 @@ SELECT *
 FROM bookings
 WHERE status = 'cancelled'
   AND booked_at >= NOW() - INTERVAL '60 days';
-```
-
-**Before (sequential scan):**
-- PostgreSQL scanned the bookings table.
-- Execution time: 1.205 ms.
-
-**After (index-assisted scan):**
-- PostgreSQL used `idx_bookings_status` with a Bitmap Heap Scan.
-- Execution time: 7.143 ms.
-
-The indexed query was slower in this particular test because the table is small and the index scan involved additional disk reads. An index does not always improve execution time. PostgreSQL chooses a query plan based on its cost estimates and available data.
-
-The important point is that both tests used the same query, making the execution plans comparable.
-
-## Overbooking protection
-A departure cannot be overbooked, even when two agents book the last seat at the same time.
-1. `departures` has `CHECK (seats_booked >= 0 AND seats_booked <= capacity)`.
-2. The booking transaction locks the departure row with `SELECT ... FOR UPDATE`, then checks seats left.
-
-Run `npm run race` in `server` (with the API running). It creates a departure with one seat left
-and sends two bookings together. Expected: one `HTTP 201`, one `HTTP 409`, then `PASS`.
-
 ## Foreign key actions
 All three are shown in the staff panel:
 - `ON DELETE RESTRICT`: Manage packages, delete a package that has departures. It is refused.
