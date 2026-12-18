@@ -1,4 +1,4 @@
-# TravelEase: Travel Agency Management System
+﻿# TravelEase: Travel Agency Management System
 
 A full-stack travel agency system on **PostgreSQL**, with an **Express + TypeScript** API
 (`pg` library, no ORM) and a **React + TypeScript** website. It has a public site for
@@ -182,3 +182,4 @@ Identifies bookings with unpaid balances using `v_booking_summary`.
 
 ### 7. Monthly Destination Revenue
 Uses `v_destination_monthly_revenue` to analyse revenue for each destination month by month.
+
